@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roster Roulette - New Approach</title>
+    <link rel="stylesheet" href="styles-new.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Logo Section -->
+        <div class="logo-section">
+            <img src="logo.png" alt="Roster Roulette Logo" class="logo-image">
+        </div>
+
+        <!-- Roulette Wheel Section -->
+        <div class="roulette-wheel-container">
+            <div class="roulette-wheel">
+                <img src="Outside.png" alt="Roulette Outside" class="wheel-outer">
+                <div class="player-photos-container" id="playerPhotosContainer">
+                    <!-- Player photos will be dynamically inserted here -->
+                </div>
+                <img src="Center.png" alt="Roulette Center" class="wheel-center">
+                <img src="Middle.png" alt="Roulette Middle" class="wheel-middle">
+            </div>
+        </div>
+
+        <!-- Upload Button Section -->
+        <div class="button-section">
+            <button class="upload-btn" id="uploadBtn">
+                upload players
+            </button>
+        </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div class="modal" id="uploadModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Upload Players</h2>
+                <span class="close" id="closeModal">&times;</span>
+            </div>
+            
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-instructions">
+                    <p>Drag & drop photos here or click to browse</p>
+                    <p class="upload-limit">2-7 players • JPG, PNG • Max 5MB each</p>
+                </div>
+                <input type="file" id="fileInput" multiple accept=".jpg,.jpeg,.png" style="display: none;">
+            </div>
+
+            <div class="players-list" id="playersList">
+                <!-- Player items will be added here -->
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-secondary" id="cancelBtn">Cancel</button>
+                <button class="btn-primary" id="saveBtn">Save Players</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script-new.js"></script>
+</body>
+</html>
+
