@@ -3,7 +3,7 @@ class RosterRoulette {
     constructor() {
         this.players = [];
         this.maxPlayers = 7;
-        this.minPlayers = 2;
+        this.minPlayers = 3;
         this.maxFileSize = 5 * 1024 * 1024; // 5MB
         this.acceptedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
         
@@ -101,7 +101,7 @@ class RosterRoulette {
         reader.onload = (e) => {
             const player = {
                 id: Date.now() + Math.random(),
-                name: file.name.replace(/\.[^/.]+$/, ""), // Remove file extension
+                name: "", // Start with empty name
                 photo: e.target.result,
                 file: file
             };
@@ -122,8 +122,8 @@ class RosterRoulette {
         playerItem.innerHTML = `
             <img src="${player.photo}" alt="Player" class="player-photo-preview">
             <div class="player-info">
-                <input type="text" class="player-name-input" value="${player.name}" 
-                       placeholder="Enter player name" maxlength="20">
+                <input type="text" class="player-name-input" 
+                       placeholder="enter suitor name here" maxlength="20">
             </div>
             <button class="player-remove" onclick="rouletteGame.removePlayer('${player.id}')">&times;</button>
         `;
@@ -132,6 +132,17 @@ class RosterRoulette {
         const nameInput = playerItem.querySelector('.player-name-input');
         nameInput.addEventListener('input', (e) => {
             player.name = e.target.value;
+            // Add visual feedback for empty names
+            if (e.target.value.trim() === '') {
+                e.target.classList.add('empty');
+            } else {
+                e.target.classList.remove('empty');
+            }
+        });
+        
+        // Add focus event to remove placeholder styling when clicked
+        nameInput.addEventListener('focus', (e) => {
+            e.target.classList.remove('empty');
         });
 
         playersList.appendChild(playerItem);
@@ -166,13 +177,30 @@ class RosterRoulette {
             return;
         }
 
-        // Update player names from inputs
+        // Update player names from inputs and validate
+        let hasEmptyNames = false;
         this.players.forEach(player => {
             const input = document.querySelector(`[data-player-id="${player.id}"] .player-name-input`);
             if (input) {
-                player.name = input.value.trim() || player.name;
+                player.name = input.value.trim();
+                if (!player.name) {
+                    hasEmptyNames = true;
+                }
             }
         });
+
+        // Check if any players have empty names
+        if (hasEmptyNames) {
+            // Highlight all empty inputs
+            this.players.forEach(player => {
+                const input = document.querySelector(`[data-player-id="${player.id}"] .player-name-input`);
+                if (input && !input.value.trim()) {
+                    input.classList.add('empty');
+                }
+            });
+            alert('⚠️ Please enter names for all players before saving.\n\nEmpty name fields are highlighted in red.');
+            return;
+        }
 
         this.renderWheel();
         this.closeModal();
@@ -315,23 +343,50 @@ class RosterRoulette {
         uploadBtn.textContent = 'Spinning...';
         uploadBtn.disabled = true;
         
-        // Get the roulette wheel container
+        // Get the roulette wheel container and middle element
         const rouletteWheel = document.querySelector('.roulette-wheel');
+        const wheelMiddle = document.querySelector('.wheel-middle');
+        const wheelOuter = document.querySelector('.wheel-outer');
+        const wheelCenter = document.querySelector('.wheel-center');
+        const playerPhotosContainer = document.querySelector('.player-photos-container');
         console.log('Roulette wheel element:', rouletteWheel); // Debug log
+        
+        // Pause all continuous animations during spin
+        wheelOuter.style.animationPlayState = 'paused';
+        wheelCenter.style.animationPlayState = 'paused';
+        wheelMiddle.style.animationPlayState = 'paused';
+        playerPhotosContainer.style.animationPlayState = 'paused';
         
         // Random number of full rotations (3-8) plus random final angle
         const fullRotations = Math.floor(Math.random() * 6) + 3;
         const finalAngle = Math.random() * 360;
         const totalRotation = (fullRotations * 360) + finalAngle;
         
+        // Calculate counter-rotation for the middle (opposite direction) - make it spin faster
+        const counterRotation = -(totalRotation * 1.5); // Spin 150% as fast in opposite direction
+        
         console.log(`Spinning wheel: ${fullRotations} rotations + ${finalAngle}° = ${totalRotation}° total`); // Debug log
+        console.log(`Counter-rotating middle: ${counterRotation}°`); // Debug log
         
         // Apply the spinning animation to the wheel container
         rouletteWheel.style.transition = 'transform 4s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
         rouletteWheel.style.transform = `rotate(${totalRotation}deg)`;
         
-        // After spinning completes, show winner (no button reset)
+        // Apply counter-rotation to the middle element
+        wheelMiddle.style.transition = 'transform 4s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+        wheelMiddle.style.transform = `translate(-50%, -50%) rotate(${counterRotation}deg)`;
+        
+        // After spinning completes, show winner and stop all wheel movement
         setTimeout(() => {
+            // Stop all continuous animations permanently
+            wheelOuter.style.animationPlayState = 'paused';
+            wheelCenter.style.animationPlayState = 'paused';
+            wheelMiddle.style.animationPlayState = 'paused';
+            playerPhotosContainer.style.animationPlayState = 'paused';
+            
+            // Keep the wheel in its final spun position
+            // No need to reset transforms - let them stay where they are
+            
             // Show winner popup
             this.showWinner();
         }, 4000);
@@ -345,6 +400,10 @@ class RosterRoulette {
         const winner = this.players[winnerIndex];
         
         console.log('Winner selected:', winner.name); // Debug log
+        
+        // Hide the spinning button
+        const uploadBtn = document.getElementById('uploadBtn');
+        uploadBtn.style.display = 'none';
         
         // Create winner popup
         const popup = document.createElement('div');
