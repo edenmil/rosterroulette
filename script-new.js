@@ -421,7 +421,7 @@ class RosterRoulette {
                     <img src="Winner-Graphic.png" alt="WINNER" class="winner-graphic">
                 </div>
                 <div class="winner-stars">
-                    <img src="stars.png" alt="Stars" class="stars-image">
+                    <img src="Stars.png" alt="Stars" class="stars-image">
                 </div>
                 <div class="winner-text">
                     <p class="winner-announcement">THE WHEEL HAS SPOKEN</p>
